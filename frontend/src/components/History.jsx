@@ -1,7 +1,24 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import './History.css';
 
 const History = ({ history, onClearHistory }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [resultFilter, setResultFilter] = useState('all');
+
+  const filteredHistory = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    return history.filter((item) => {
+      const matchesResult = resultFilter === 'all'
+        || (resultFilter === 'deepfake' && item.is_deepfake)
+        || (resultFilter === 'authentic' && !item.is_deepfake);
+      const filename = (item.filename || '').toLowerCase();
+      const matchesSearch = !normalizedSearch || filename.includes(normalizedSearch);
+
+      return matchesResult && matchesSearch;
+    });
+  }, [history, resultFilter, searchTerm]);
+
   if (history.length === 0) {
     return (
       <div className="history-container empty">
@@ -76,37 +93,80 @@ const History = ({ history, onClearHistory }) => {
         </div>
       </div>
 
-      <div className="history-list">
-        {history.slice().reverse().map((item, index) => (
-          <div key={index} className={`history-item ${getResultClass(item.is_deepfake, item.confidence)}`}>
-            <div className="history-icon">
-              {getResultIcon(item.is_deepfake, item.confidence)}
-            </div>
-            
-            <div className="history-content">
-              <div className="history-verdict">
-                {item.is_deepfake ? 'Deepfake Detected' : 'Authentic'}
-              </div>
-              <div className="history-meta">
-                <span className="history-timestamp">
-                  {formatTimestamp(item.timestamp)}
-                </span>
-                {item.frame_analysis && (
-                  <span className="history-detail">
-                    • Video: {item.frame_analysis.analyzed_frames} frames analyzed
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="history-confidence">
-              <div className="confidence-circle">
-                {(item.confidence * 100).toFixed(0)}%
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="history-filters">
+        <label className="history-search-label" htmlFor="history-search">Search by filename</label>
+        <input
+          id="history-search"
+          className="history-search"
+          type="search"
+          placeholder="Type a filename..."
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
+        <label className="history-filter-label" htmlFor="history-result-filter">Result</label>
+        <select
+          id="history-result-filter"
+          className="history-result-filter"
+          value={resultFilter}
+          onChange={(event) => setResultFilter(event.target.value)}
+        >
+          <option value="all">All results</option>
+          <option value="deepfake">Deepfakes</option>
+          <option value="authentic">Authentic</option>
+        </select>
       </div>
+      <p className="history-result-count" aria-live="polite">
+        Showing {filteredHistory.length} of {history.length} detections
+      </p>
+
+      {filteredHistory.length === 0 ? (
+        <div className="history-no-results" role="status">
+          <p>No detections match your search and filter.</p>
+          <button
+            type="button"
+            className="history-reset-filters"
+            onClick={() => {
+              setSearchTerm('');
+              setResultFilter('all');
+            }}
+          >
+            Reset filters
+          </button>
+        </div>
+      ) : (
+        <div className="history-list">
+          {filteredHistory.slice().reverse().map((item, index) => (
+            <div key={item.id || `${item.timestamp}-${index}`} className={`history-item ${getResultClass(item.is_deepfake, item.confidence)}`}>
+              <div className="history-icon">
+                {getResultIcon(item.is_deepfake, item.confidence)}
+              </div>
+
+              <div className="history-content">
+                <div className="history-verdict">
+                  {item.is_deepfake ? 'Deepfake Detected' : 'Authentic'}
+                </div>
+                <div className="history-meta">
+                  {item.filename && <span className="history-filename">{item.filename}</span>}
+                  <span className="history-timestamp">
+                    {formatTimestamp(item.timestamp)}
+                  </span>
+                  {item.frame_analysis && (
+                    <span className="history-detail">
+                      • Video: {item.frame_analysis.analyzed_frames} frames analyzed
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="history-confidence">
+                <div className="confidence-circle">
+                  {(item.confidence * 100).toFixed(0)}%
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

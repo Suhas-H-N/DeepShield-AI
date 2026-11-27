@@ -89,6 +89,80 @@
   opacity: 0.9;
 }
 
+.history-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px;
+  margin-bottom: 8px;
+  background: #f7f8fc;
+  border: 1px solid #e8eaf2;
+  border-radius: 12px;
+}
+
+.history-search-label,
+.history-filter-label {
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.history-search,
+.history-result-filter {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #d5d9e3;
+  border-radius: 8px;
+  background: white;
+  color: #333;
+  font: inherit;
+}
+
+.history-search {
+  flex: 1;
+  min-width: 180px;
+}
+
+.history-result-filter {
+  min-width: 145px;
+}
+
+.history-search:focus,
+.history-result-filter:focus,
+.history-reset-filters:focus-visible {
+  outline: 3px solid rgba(102, 126, 234, 0.35);
+  outline-offset: 2px;
+}
+
+.history-result-count {
+  margin: 0 0 16px;
+  color: #737989;
+  font-size: 13px;
+}
+
+.history-no-results {
+  padding: 32px 16px;
+  border: 1px dashed #cbd0dc;
+  border-radius: 12px;
+  color: #646b7a;
+  text-align: center;
+}
+
+.history-no-results p {
+  margin: 0 0 12px;
+}
+
+.history-reset-filters {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: #667eea;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .history-list {
   display: flex;
   flex-direction: column;
@@ -138,6 +212,7 @@
 
 .history-content {
   flex: 1;
+  min-width: 0;
 }
 
 .history-verdict {
@@ -148,12 +223,21 @@
 }
 
 .history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   font-size: 14px;
   color: #666;
 }
 
+.history-filename {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
 .history-timestamp {
-  margin-right: 10px;
+  margin-right: 0;
 }
 
 .history-detail {
@@ -186,6 +270,20 @@
 
   .history-stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .history-filters {
+    align-items: stretch;
+  }
+
+  .history-search-label,
+  .history-filter-label {
+    flex-basis: 100%;
+  }
+
+  .history-search,
+  .history-result-filter {
+    width: 100%;
   }
 
   .history-item {
