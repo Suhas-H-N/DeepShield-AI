@@ -39,9 +39,26 @@ const Results = ({ results, loading }) => {
   } = results;
 
   const verdict = getVerdict(is_deepfake, confidence);
+  const reportDate = timestamp ? new Date(timestamp).toLocaleString() : 'Not available';
+
+  const exportReport = () => {
+    // The browser's print dialog can save this print-optimized report as a PDF.
+    window.print();
+  };
 
   return (
     <div className="results-container">
+      <div className="results-actions no-print">
+        <button type="button" className="export-report-button" onClick={exportReport}>
+          Export report as PDF
+        </button>
+      </div>
+
+      <div className="print-report-heading">
+        <h1>DeepShield AI — Detection Report</h1>
+        <p>Generated {reportDate}</p>
+      </div>
+
       {demo_mode && (
         <div className="demo-banner">
           <strong>Demo mode:</strong> the underlying models are running with randomly-initialized
@@ -56,7 +73,7 @@ const Results = ({ results, loading }) => {
           <span className="verdict-eyebrow">Verdict</span>
           <h2 className="verdict-text">{verdict.text}</h2>
           <p className="verdict-meta">
-            {new Date(timestamp).toLocaleString()}
+            {reportDate}
             {processing_time_ms ? ` · ${(processing_time_ms / 1000).toFixed(2)}s` : ''}
           </p>
         </div>
