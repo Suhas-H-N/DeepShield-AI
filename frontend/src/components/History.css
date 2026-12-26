@@ -45,15 +45,38 @@
   font-weight: 700;
 }
 
+.history-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.export-history-button,
 .clear-history-button {
   padding: 10px 20px;
-  background: #ff4757;
   color: white;
   border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
+}
+
+.export-history-button {
+  background: #667eea;
+}
+
+.export-history-button:hover:not(:disabled) {
+  background: #5368d5;
+  transform: translateY(-2px);
+}
+
+.export-history-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.clear-history-button {
+  background: #ff4757;
 }
 
 .clear-history-button:hover {
@@ -266,6 +289,10 @@
     flex-direction: column;
     gap: 15px;
     align-items: flex-start;
+  }
+
+  .history-header-actions {
+    flex-wrap: wrap;
   }
 
   .history-stats {

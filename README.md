@@ -22,6 +22,7 @@ A state-of-the-art deepfake detection system utilizing multiple deep learning ar
 - **REST API**: FastAPI backend with comprehensive endpoints
 - **Explainability**: Grad-CAM visualizations showing detection reasoning
 - **Batch Processing**: Process multiple files simultaneously
+- **CSV Export**: Export the visible, filtered detection history for reporting
 
 ## 🏗️ System Architecture
 

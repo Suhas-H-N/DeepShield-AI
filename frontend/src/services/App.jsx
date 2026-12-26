@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import './App.css';
-import Upload from './components/Upload';
-import Results from './components/Results';
-import History from './components/History';
-import Header from './components/Header';
+import Upload from '../components/Upload';
+import Results from '../components/Results';
+import History from '../components/History';
+import Header from '../components/Header';
 
 function App() {
   const [results, setResults] = useState(null);

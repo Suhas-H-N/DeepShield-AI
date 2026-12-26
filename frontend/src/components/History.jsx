@@ -1,6 +1,34 @@
 import React, { useMemo, useState } from 'react';
 import './History.css';
 
+const escapeCsvCell = (value) => {
+  const cell = value === null || value === undefined ? '' : String(value);
+  const safeCell = /^[\t\r ]*[=+\-@]/.test(cell) ? `'${cell}` : cell;
+  return `"${safeCell.replace(/"/g, '""')}"`;
+};
+
+export const buildHistoryCsv = (history) => {
+  const columns = [
+    'Filename',
+    'Verdict',
+    'Confidence',
+    'Detected at',
+    'Processing time (ms)',
+    'Analyzed frames',
+  ];
+  const rows = history.slice().reverse().map((item) => [
+    item.filename,
+    item.is_deepfake ? 'Deepfake' : 'Authentic',
+    `${(item.confidence * 100).toFixed(1)}%`,
+    item.timestamp,
+    item.processing_time_ms,
+    item.frame_analysis?.analyzed_frames,
+  ]);
+  return [columns, ...rows]
+    .map((row) => row.map(escapeCsvCell).join(','))
+    .join('\r\n');
+};
+
 const History = ({ history, onClearHistory }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [resultFilter, setResultFilter] = useState('all');
@@ -18,6 +46,19 @@ const History = ({ history, onClearHistory }) => {
       return matchesResult && matchesSearch;
     });
   }, [history, resultFilter, searchTerm]);
+
+  const exportVisibleHistory = () => {
+    const csv = buildHistoryCsv(filteredHistory);
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `deepshield-detections-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   if (history.length === 0) {
     return (
@@ -63,9 +104,19 @@ const History = ({ history, onClearHistory }) => {
     <div className="history-container">
       <div className="history-header">
         <h2>Detection History</h2>
-        <button onClick={onClearHistory} className="clear-history-button">
-          Clear History
-        </button>
+        <div className="history-header-actions">
+          <button
+            type="button"
+            onClick={exportVisibleHistory}
+            className="export-history-button"
+            disabled={filteredHistory.length === 0}
+          >
+            Export visible CSV
+          </button>
+          <button type="button" onClick={onClearHistory} className="clear-history-button">
+            Clear History
+          </button>
+        </div>
       </div>
 
       <div className="history-stats">
